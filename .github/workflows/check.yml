@@ -1,0 +1,45 @@
+name: check
+# Every pull request. Reads the source, publishes nothing, knows no secret.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts
+      - name: known holes in the packages
+        run: npm audit --audit-level=high
+      - run: npm run check
+
+  manifests:
+    name: manifests
+    # Microsoft's own check of the two installation files. The tool never touches what is published.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npx --yes --ignore-scripts office-addin-manifest@3.0.1 validate dist/report-button/manifest.xml
+      - run: npx --yes --ignore-scripts office-addin-manifest@3.0.1 validate dist/report-button/manifest-exchange.xml

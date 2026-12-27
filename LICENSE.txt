@@ -1,0 +1,5 @@
+Copyright (c) 2026 ZENDATA SA. All rights reserved.
+
+The source is published so that customers and reviewers can read, build and check it.
+No other right is granted. Third-party parts keep their own licence (see third-party.txt
+in the published files).

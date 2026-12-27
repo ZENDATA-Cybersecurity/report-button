@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Microsoft 365. The build fills in what stands in double braces; what starts with fr becomes one
+     entry for each French Outlook. A change here reaches a customer only when their administrator
+     installs the new file. -->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0" xsi:type="MailApp">
+  <Id>2583d451-ddfd-4017-9213-e35dd9fa36b7</Id>
+  <Version>{{VERSION}}</Version>
+  <ProviderName>ZENDATA</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="ZENDATA Report">{{app-fr ZENDATA Signalement}}</DisplayName>
+  <Description DefaultValue="Report a suspicious email to ZENDATA.">{{app-fr Signaler un courriel suspect à ZENDATA.}}</Description>
+  <IconUrl DefaultValue="{{URL}}/icons/icon-64.png"/>
+  <HighResolutionIconUrl DefaultValue="{{URL}}/icons/icon-128.png"/>
+  <SupportUrl DefaultValue="{{URL}}/help.html"/>
+  <AppDomains>
+    <AppDomain>{{ORIGIN}}</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Mailbox"/>
+  </Hosts>
+  <Requirements>
+    <Sets>
+      <Set Name="Mailbox" MinVersion="1.5"/>
+    </Sets>
+  </Requirements>
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="{{URL}}/panel.html"/>
+        <RequestedHeight>250</RequestedHeight>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+  <!-- The opened email only. Sending goes through Microsoft Graph, with the approval of the administrator. -->
+  <Permissions>ReadItem</Permissions>
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
+  </Rule>
+  <DisableEntityHighlighting>false</DisableEntityHighlighting>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
+      <!-- 1.5 for the phones. The button on a computer needs 1.14; an older Outlook leaves it out. -->
+      <Requirements>
+        <bt:Sets DefaultMinVersion="1.5">
+          <bt:Set Name="Mailbox"/>
+        </bt:Sets>
+      </Requirements>
+      <Hosts>
+        <Host xsi:type="MailHost">
+          <Runtimes>
+            <Runtime resid="Event.Page">
+              <!-- Classic Outlook on Windows takes the script alone. -->
+              <Override type="javascript" resid="Event.Script"/>
+            </Runtime>
+          </Runtimes>
+          <DesktopFormFactor>
+            <SupportsSharedFolders>true</SupportsSharedFolders>
+            <FunctionFile resid="Event.Page"/>
+            <!-- Outlook's own place for a report button: it replaces Microsoft's. -->
+            <ExtensionPoint xsi:type="ReportPhishingCommandSurface">
+              <ReportPhishingCustomization>
+                <Control xsi:type="Button" id="reportButton">
+                  <Label resid="Button.Label"/>
+                  <Supertip>
+                    <Title resid="Button.Label"/>
+                    <Description resid="Button.Tip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>onReport</FunctionName>
+                  </Action>
+                </Control>
+                <PreProcessingDialog>
+                  <Title resid="Window.Title"/>
+                  <Description resid="Window.Text"/>
+                  <ReportingOptions>
+                    <Title resid="Window.Above"/>
+                    <Option resid="Window.Clicked"/>
+                  </ReportingOptions>
+                  <FreeTextLabel resid="Window.Comment"/>
+                  <MoreInfo>
+                    <MoreInfoText resid="Window.Help"/>
+                    <MoreInfoUrl resid="Help.Page"/>
+                  </MoreInfo>
+                </PreProcessingDialog>
+                <SourceLocation resid="Event.Page"/>
+              </ReportPhishingCustomization>
+            </ExtensionPoint>
+          </DesktopFormFactor>
+          <MobileFormFactor>
+            <ExtensionPoint xsi:type="MobileMessageReadCommandSurface">
+              <Group id="reportGroup">
+                <Label resid="Button.Label"/>
+                <Control xsi:type="MobileButton" id="reportOnPhone">
+                  <Label resid="Button.Label"/>
+                  <Icon xsi:type="bt:MobileIconList">
+                    <bt:Image size="25" scale="1" resid="Icon.25"/>
+                    <bt:Image size="25" scale="2" resid="Icon.50"/>
+                    <bt:Image size="25" scale="3" resid="Icon.75"/>
+                    <bt:Image size="32" scale="1" resid="Icon.32"/>
+                    <bt:Image size="32" scale="2" resid="Icon.64"/>
+                    <bt:Image size="32" scale="3" resid="Icon.96"/>
+                    <bt:Image size="48" scale="1" resid="Icon.48"/>
+                    <bt:Image size="48" scale="2" resid="Icon.96"/>
+                    <bt:Image size="48" scale="3" resid="Icon.144"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="Panel.Page"/>
+                  </Action>
+                </Control>
+              </Group>
+            </ExtensionPoint>
+          </MobileFormFactor>
+        </Host>
+      </Hosts>
+      <Resources>
+        <bt:Images>
+          <bt:Image id="Icon.16" DefaultValue="{{URL}}/icons/icon-16.png"/>
+          <bt:Image id="Icon.25" DefaultValue="{{URL}}/icons/icon-25.png"/>
+          <bt:Image id="Icon.32" DefaultValue="{{URL}}/icons/icon-32.png"/>
+          <bt:Image id="Icon.48" DefaultValue="{{URL}}/icons/icon-48.png"/>
+          <bt:Image id="Icon.50" DefaultValue="{{URL}}/icons/icon-50.png"/>
+          <bt:Image id="Icon.64" DefaultValue="{{URL}}/icons/icon-64.png"/>
+          <bt:Image id="Icon.75" DefaultValue="{{URL}}/icons/icon-75.png"/>
+          <bt:Image id="Icon.80" DefaultValue="{{URL}}/icons/icon-80.png"/>
+          <bt:Image id="Icon.96" DefaultValue="{{URL}}/icons/icon-96.png"/>
+          <bt:Image id="Icon.144" DefaultValue="{{URL}}/icons/icon-144.png"/>
+        </bt:Images>
+        <bt:Urls>
+          <bt:Url id="Event.Page" DefaultValue="{{URL}}/event.html"/>
+          <bt:Url id="Event.Script" DefaultValue="{{URL}}/event.js"/>
+          <bt:Url id="Panel.Page" DefaultValue="{{URL}}/panel.html"/>
+          <bt:Url id="Help.Page" DefaultValue="{{URL}}/help.html">{{fr {{URL}}/help.html#fr}}</bt:Url>
+        </bt:Urls>
+        <bt:ShortStrings>
+          <bt:String id="Button.Label" DefaultValue="Report this email">{{fr Signaler ce courriel}}</bt:String>
+          <bt:String id="Window.Title" DefaultValue="Report this email to ZENDATA">{{fr Signaler ce courriel à ZENDATA}}</bt:String>
+          <bt:String id="Window.Above" DefaultValue="Tick only if it happened">{{fr À cocher seulement si c'est arrivé}}</bt:String>
+          <!-- Outlook draws this window and offers no colour: the sign in front is the red. -->
+          <bt:String id="Window.Clicked" DefaultValue="&#x2757; I clicked, opened a file or replied">{{fr &#x2757; J'ai cliqué, ouvert un fichier ou répondu}}</bt:String>
+          <bt:String id="Window.Comment" DefaultValue="Comment (optional)">{{fr Commentaire (facultatif)}}</bt:String>
+          <bt:String id="Window.Help" DefaultValue="What happens next">{{fr Ce qui se passe ensuite}}</bt:String>
+        </bt:ShortStrings>
+        <bt:LongStrings>
+          <bt:String id="Button.Tip" DefaultValue="Send this email to ZENDATA for a check.">{{fr Envoyer ce courriel à ZENDATA pour un contrôle.}}</bt:String>
+          <bt:String id="Window.Text" DefaultValue="We check it and answer you by email. The email moves to your deleted items.">{{fr Nous le contrôlons et vous répondons par courriel. Le message va dans vos éléments supprimés.}}</bt:String>
+        </bt:LongStrings>
+      </Resources>
+    </VersionOverrides>
+  </VersionOverrides>
+</OfficeApp>

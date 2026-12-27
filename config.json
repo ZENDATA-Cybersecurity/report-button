@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "manifestVersion": "2.0.0.0",
+  "clientId": "00000000-0000-0000-0000-000000000000",
+  "origin": "https://zendata-cybersecurity.github.io",
+  "folder": "report-button",
+  "reportTo": "support@zendata.security"
+}

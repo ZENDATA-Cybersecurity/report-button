@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    groups: { packages: { patterns: ["*"] } }
+    ignore:
+      # The sign-in library stays on its long-term version. A new one is a decision, not a routine.
+      - dependency-name: "@azure/msal-browser"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ["*"] } }

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- The panel on phones and on Exchange Server. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://officeapis.public.onecdn.static.microsoft; connect-src 'self' https://graph.microsoft.com https://login.microsoftonline.com https://officeapis.public.onecdn.static.microsoft https://*.events.data.microsoft.com; img-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ZENDATA Report</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://officeapis.public.onecdn.static.microsoft/1/office.js"></script>
+    <script src="panel.js" defer></script>
+  </head>
+  <body class="panel">
+    <!-- What stays on the page when this Outlook is too old to run the button. -->
+    <main id="by-hand">
+      <p>To report this email, forward it as an attachment to <strong>support@zendata.security</strong>.</p>
+      <p lang="fr">Pour signaler ce courriel, transférez-le en pièce jointe à <strong>support@zendata.security</strong>.</p>
+    </main>
+
+    <form id="form" hidden>
+      <h1 data-words="title"></h1>
+      <p data-words="intro"></p>
+      <label class="tick" for="clicked">
+        <input type="checkbox" id="clicked">
+        <span data-words="clicked"></span>
+      </label>
+      <label for="comment" data-words="comment"></label>
+      <textarea id="comment" rows="3" maxlength="2000"></textarea>
+      <button type="submit" data-words="send"></button>
+      <p><a id="help" href="help.html" target="_blank" rel="noopener" data-words="help"></a></p>
+    </form>
+
+    <main id="sending" role="status" hidden><p data-words="sending"></p></main>
+
+    <main id="closing" role="status" hidden>
+      <h1 id="closing-title" tabindex="-1"></h1>
+      <p id="closing-text"></p>
+      <p id="can-delete" data-words="canDelete"></p>
+      <button type="button" id="again" data-words="again"></button>
+    </main>
+  </body>
+</html>

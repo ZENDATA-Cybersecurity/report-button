@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- Microsoft opens this page after an administrator answered the approval request. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ZENDATA Report: approval</title>
+    <link rel="icon" href="icons/icon-32.png">
+    <link rel="stylesheet" href="style.css">
+    <script src="approved.js" defer></script>
+  </head>
+  <body>
+    <p><img src="icons/icon-64.png" alt="" width="48" height="48"></p>
+    <section id="yes" hidden>
+      <h1>Approved, thank you</h1>
+      <p>The button can now be installed. Follow the next step of our guide.</p>
+      <h1 lang="fr">Approuvé, merci</h1>
+      <p lang="fr">Le bouton peut maintenant être installé. Suivez l'étape suivante de notre guide.</p>
+    </section>
+    <section id="no">
+      <h1>Not approved</h1>
+      <p>Microsoft did not record an approval. Please open the approval link again with an administrator account, or call us: +41 22 588 65 90.</p>
+      <h1 lang="fr">Pas approuvé</h1>
+      <p lang="fr">Microsoft n'a pas enregistré d'approbation. Ouvrez de nouveau le lien avec un compte administrateur, ou appelez-nous : +41 22 588 65 90.</p>
+      <p id="reason"></p>
+    </section>
+  </body>
+</html>

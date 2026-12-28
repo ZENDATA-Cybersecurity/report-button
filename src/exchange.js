@@ -1,7 +1,7 @@
 // Exchange Server: read and send through the server itself (EWS). Nothing leaves it another way.
 import { ReportError } from "./report.js";
 
-/** Outlook hands at most 5 million characters to the server, older versions 1 million. */
+/** Outlook carries at most 5 million characters each way, before version 2303 only 1 million (an email of about 700 KB). */
 export const LARGEST_BASE64 = 4900000;
 
 /** Safe inside XML. Everything outside ASCII becomes a number, so the encoding of the request does not matter. @param {string} text */
@@ -29,6 +29,24 @@ export const readRequest = (id) =>
   envelope(
     "<m:GetItem><m:ItemShape><t:BaseShape>IdOnly</t:BaseShape><t:IncludeMimeContent>true</t:IncludeMimeContent></m:ItemShape>" +
       '<m:ItemIds><t:ItemId Id="' + xml(id) + '"/></m:ItemIds></m:GetItem>',
+  );
+
+/** The same without the content: only for the change key. @param {string} id */
+export const keyRequest = (id) =>
+  envelope(
+    "<m:GetItem><m:ItemShape><t:BaseShape>IdOnly</t:BaseShape></m:ItemShape>" +
+      '<m:ItemIds><t:ItemId Id="' + xml(id) + '"/></m:ItemIds></m:GetItem>',
+  );
+
+/** The email stays on the server: only its number and our text travel. @param {import("./report.js").Report} report @param {string} id @param {string} changeKey */
+export const forwardRequest = (report, id, changeKey) =>
+  envelope(
+    '<m:CreateItem MessageDisposition="SendOnly"><m:Items><t:ForwardItem>' +
+      "<t:Subject>" + xml(report.subject) + "</t:Subject>" +
+      "<t:ToRecipients><t:Mailbox><t:EmailAddress>" + xml(report.to) + "</t:EmailAddress></t:Mailbox></t:ToRecipients>" +
+      '<t:ReferenceItemId Id="' + xml(id) + '" ChangeKey="' + xml(changeKey) + '"/>' +
+      '<t:NewBodyContent BodyType="Text">' + xml(report.text) + "</t:NewBodyContent>" +
+      "</t:ForwardItem></m:Items></m:CreateItem>",
   );
 
 /** The order of the elements is fixed by Exchange. @param {import("./report.js").Report} report @param {string} base64 */
@@ -76,4 +94,12 @@ export async function download() {
 /** @param {import("./report.js").Report} report @param {string} base64 */
 export async function send(report, base64) {
   await ask(sendRequest(report, base64), "send");
+}
+
+/** Exchange forwards the email itself, whatever its size. @param {import("./report.js").Report} report */
+export async function forward(report) {
+  const id = /** @type {Office.MessageRead} */ (Office.context.mailbox.item).itemId;
+  const changeKey = /<(?:\w+:)?ItemId\s[^>]*?ChangeKey="([^"]+)"/.exec(await ask(keyRequest(id), "original"));
+  if (!changeKey) throw new ReportError("original", "no change key");
+  await ask(forwardRequest(report, id, changeKey[1]), "send");
 }

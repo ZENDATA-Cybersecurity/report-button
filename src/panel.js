@@ -15,9 +15,15 @@ const onExchangeServer = new URLSearchParams(location.search).get("server") === 
 async function report(clicked, comment) {
   const facts = { original: readOriginal(), clicked, comment, outlook: outlookName() };
   if (onExchangeServer) {
-    const base64 = await exchange.download();
-    if (base64.length > exchange.LARGEST_BASE64) throw new ReportError("large");
-    return exchange.send(buildReport(facts), base64);
+    try {
+      const base64 = await exchange.download();
+      if (base64.length > exchange.LARGEST_BASE64) throw new ReportError("large");
+      return await exchange.send(buildReport(facts), base64);
+    } catch (error) {
+      // Mostly an email too large for this Outlook. If the server refuses us, it refuses this too.
+      console.log(error instanceof ReportError ? error.message : "ZENDATA Report: unexpected");
+      return exchange.forward(buildReport({ ...facts, attached: false }));
+    }
   }
   const id = graphId();
   const token = await getToken(["Mail.Send", "Mail.Read"], true);

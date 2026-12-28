@@ -1,7 +1,7 @@
 {
   "version": "2.0.0",
   "manifestVersion": "2.0.0.0",
-  "clientId": "00000000-0000-0000-0000-000000000000",
+  "clientId": "3f92d656-0873-4d2f-bd63-2a029b02724d",
   "origin": "https://zendata-cybersecurity.github.io",
   "folder": "report-button",
   "reportTo": "support@zendata.security"

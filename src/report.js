@@ -83,7 +83,7 @@ function utc(date) {
  * @param {boolean} input.clicked  The person ticked "I clicked, opened a file or replied".
  * @param {string} [input.comment]
  * @param {string} [input.outlook]  Name and version of this Outlook, for support.
- * @param {boolean} [input.attached]  false: the original was too large to attach.
+ * @param {boolean} [input.attached]  false: the original could not be attached, usually because it is too large.
  * @returns {Report}
  */
 export function buildReport({ original, clicked, comment, outlook, attached = true }) {
@@ -103,7 +103,7 @@ export function buildReport({ original, clicked, comment, outlook, attached = tr
     "Message-ID: " + (messageId || "(none)"),
     attached
       ? "It is attached, unchanged. Do not open it on your computer."
-      : "It is too large to attach. Its text and files follow, without its headers. Do not open them on your computer.",
+      : "It could not be attached, usually because it is too large. Its text and files follow, without its headers. Do not open them on your computer.",
     "",
     "Sent with ZENDATA Report " + config.version + (outlook ? " from " + oneLine(outlook, 80) : ""),
   ].join("\r\n");

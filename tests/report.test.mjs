@@ -28,7 +28,7 @@ test("the tick marks the subject, the header and the text", () => {
 test("an original that is too large says so", () => {
   const report = buildReport({ original, clicked: false, attached: false });
   assert.equal(report.subject, "[Phish Alert] [Large] Invoice 123");
-  assert.match(report.text, /too large to attach/);
+  assert.match(report.text, /could not be attached, usually because it is too large/);
 });
 
 test("text chosen by an attacker stays one harmless line", () => {

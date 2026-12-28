@@ -37,8 +37,8 @@ npm run compare-live   # is the published button exactly this source?
 
 ## Change it
 
-1. A branch and a pull request. The checks must be green, and a second person approves.
-2. After the merge GitHub builds and publishes by itself, once the second person approves the release as well. Nothing is ever published from a computer.
+1. A branch and a pull request. The checks must be green, and ZENDATA reviews the change.
+2. After the merge GitHub builds and publishes by itself, once ZENDATA has released it by hand. Nothing is ever published from a computer.
 3. New code reaches everybody within minutes. A change of `manifests/` (words of Outlook's window, name, pictures, rights) reaches a customer only when their administrator installs the new file: raise `manifestVersion` in `config.json` and plan it.
 
 The address `https://zendata-cybersecurity.github.io/report-button/` can never change: it is written in every installed button and in the sign-in. That is why this repository is called `zendata-cybersecurity.github.io`, and why nothing else is published here.

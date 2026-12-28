@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildReport } from "../src/report.js";
-import { download, readRequest, send, sendRequest, valueOf, xml } from "../src/exchange.js";
+import { download, forward, readRequest, send, sendRequest, valueOf, xml } from "../src/exchange.js";
 import { EML_BASE64, office } from "./fake-outlook.mjs";
 
 const original = { subject: "Rechnung für Zoë & <Co> \"1\" 💳", fromName: "Bad", fromAddress: "x@evil.example", messageId: "<abc@evil.example>", received: new Date(0) };
@@ -60,6 +60,24 @@ test("reads the original and sends the report", async () => {
   assert.equal(asked[0], readRequest("AAMk/Id+1="));
   await send(report, EML_BASE64);
   assert.equal(asked.length, 2);
+});
+
+test("too large for this Outlook: Exchange forwards the email itself", async () => {
+  const large = buildReport({ original, clicked: true, comment: "ça", attached: false });
+  const asked = server((request) => ({ status: "succeeded", value: request.includes("GetItem") ? answer("NoError", '<t:Items><t:Message><t:ItemId Id="AAMk" ChangeKey="CQ/A+b="/></t:Message></t:Items>') : answer("NoError") }));
+  await forward(large);
+  assert.equal(asked.length, 2);
+  assert.doesNotMatch(asked[0], /MimeContent/, "the content is not asked for");
+  assert.match(asked[1], /<t:ReferenceItemId Id="AAMk\/Id\+1=" ChangeKey="CQ\/A\+b="\/>/);
+  assert.match(asked[1], /MessageDisposition="SendOnly"/);
+  assert.match(asked[1], /<t:Subject>\[Phish Alert\] \[Clicked\] \[Large\] Rechnung/);
+  assert.equal(asked[1].match(/<t:EmailAddress>/g)?.length, 1);
+  assert.match(asked[1], /<t:EmailAddress>support@zendata\.security<\/t:EmailAddress>/);
+  const places = ["t:Subject", "t:ToRecipients", "t:ReferenceItemId", "t:NewBodyContent"].map((name) => asked[1].indexOf("<" + name));
+  assert.ok(places[0] > 0);
+  assert.deepEqual(places, [...places].sort((a, b) => a - b), "the order Exchange demands");
+  server(() => ({ status: "succeeded", value: answer("NoError") }));
+  await assert.rejects(forward(large), /original no change key/);
 });
 
 test("every refusal of the server is a failure", async () => {

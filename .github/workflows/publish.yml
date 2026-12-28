@@ -1,5 +1,5 @@
 name: publish
-# The only way to the published address: main, built here, released by the second person
+# The only way to the published address: main, built here, released by hand
 # (environment github-pages).
 on:
   push:
@@ -31,7 +31,7 @@ jobs:
       - run: npm run check
       - name: build the release
         run: node tools/build.mjs --release
-      - name: hashes, for the second person
+      - name: hashes, for the reviewer
         run: |
           { echo '```json'; cat dist/report-button/release.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
